@@ -276,19 +276,22 @@ colorsys.hsv2Hsl = function (h, s, v) {
     h = args.h; s = args.s; v = args.v;
   }
 
-  var l = (2 - s) * v / 2
-
-  if (l !== 0) {
-    if (l === SV_MAX) {
-      s = 0
-    } else if (l < SV_MAX / 2) {
-      s = s * v / (l * 2)
-    } else {
-      s = s * v / (2 - l * 2)
-    }
+  // S/V arrive on the library's [0,100] scale (SV_MAX=100), but the HSV->HSL
+  // textbook formulas expect [0,1] operands. Normalise, compute, then scale
+  // S/L back to [0,100] (hue is already 0-360 and passes through unchanged).
+  var sn = s / SV_MAX
+  var vn = v / SV_MAX
+  var ln = vn * (2 - sn) / 2
+  var sl = 0
+  if (ln !== 0 && ln !== 1) {
+    sl = ln < 0.5 ? (sn * vn) / (2 * ln) : (sn * vn) / (2 - 2 * ln)
   }
 
-  return { h: h, s: s, l: l }
+  return {
+    h: h,
+    s: Math.round(sl * SV_MAX),
+    l: Math.round(ln * SV_MAX)
+  }
 }
 
 colorsys.hsv_to_hsl = colorsys.hsvToHsl = colorsys.hsv2Hsl
@@ -299,12 +302,19 @@ colorsys.hsl2Hsv = function (h, s, l) {
     h = args.h; s = args.s; l = args.l;
   }
 
-  s = s * (l < 50 ? l : (100 - l))
+  // S/L arrive on the library's [0,100] scale (SV_MAX=100), but the HSL->HSV
+  // textbook formulas expect [0,1] operands. Normalise, compute, then scale
+  // S/V back to [0,100] (hue is already 0-360 and passes through unchanged).
+  var sn = s / SV_MAX
+  var ln = l / SV_MAX
+  var m = Math.min(ln, 1 - ln)
+  var vn = ln + sn * m
+  var sv = vn === 0 ? 0 : 2 * (vn - ln) / vn
 
   return {
     h: h,
-    s: Math.floor(2 * s / (l + s)),
-    v: Math.floor(l + s),
+    s: Math.round(sv * SV_MAX),
+    v: Math.round(vn * SV_MAX)
   }
 }
 
