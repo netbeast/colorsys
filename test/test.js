@@ -124,6 +124,14 @@ describe('colorsys', function() {
     expect(colorsys.rotateHue(hsv, -324)).to.contain({h: 36})
   })
 
+  it('should recognize encodings with all channels set to zero', function () {
+    expect(colorsys.getColorEncoding({r: 0, g: 0, b: 0})).to.equal('rgb')
+    expect(colorsys.getColorEncoding({h: 0, s: 0, v: 0})).to.equal('hsv')
+    expect(colorsys.getColorEncoding({h: 0, s: 0, l: 0})).to.equal('hsl')
+    expect(colorsys.getColorEncoding({c: 0, m: 0, y: 0, k: 0})).to.equal('cmyk')
+    expect(colorsys.getColorEncoding({r: 0, g: 0})).to.equal('unknown')
+  })
+
   it('should retrieve the correct stringEnconding', function () {
     expect(colorsys.getColorEncoding({r: 12, g: 14, b: 18})).to.equal('rgb')
     expect(colorsys.getColorEncoding(colorsys.random())).to.equal('hex')

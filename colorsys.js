@@ -394,23 +394,21 @@ colorsys.getColorEncoding = function (color) {
     return 'unknown'
   }
 
-  // Now check that the sum of the components is still a number
-  // And different than NaN (for that the boolean check)
   const c = color
 
-  if ((c.r + c.g + c.b) && typeof (c.r + c.g + c.b) === 'number') {
+  if ([c.r, c.g, c.b].every(Number.isFinite)) {
     return 'rgb'
   }
 
-  if ((c.h + c.s + c.v) && typeof (c.h + c.s + c.v) === 'number') {
+  if ([c.h, c.s, c.v].every(Number.isFinite)) {
     return 'hsv'
   }
 
-  if ((c.h + c.s + c.l) && typeof (c.h + c.s + c.l) === 'number') {
+  if ([c.h, c.s, c.l].every(Number.isFinite)) {
     return 'hsl'
   }
 
-  if ((c.c + c.m + c.y + c.k) && typeof (c.c + c.m + c.y + c.k) === 'number') {
+  if ([c.c, c.m, c.y, c.k].every(Number.isFinite)) {
     return 'cmyk'
   }
 
